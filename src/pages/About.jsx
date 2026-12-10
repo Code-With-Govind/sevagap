@@ -39,25 +39,25 @@ export default function About() {
             About <span className="text-blue-400">SevaGap</span>
           </h1>
           <p className="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
-            SevaGap is an empirical spatial analytics and regional disparity benchmarking platform developed for Maharashtra state, assessing equity and physical accessibility across School Education, Healthcare, and Drinking Water.
+            SevaGap is a data-bounded spatial analytics platform focused on Nandurbar District (LGD 486), Maharashtra—assessing public service infrastructure across 6 Talukas and 955 Villages in Education, Healthcare, Drinking Water, Sanitation, and Road Networks.
           </p>
 
           <div className="mt-6 pt-6 border-t border-slate-700/60 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
             <div>
               <span className="text-slate-400 block">Territory:</span>
-              <span className="font-semibold text-white">Maharashtra (36 Districts)</span>
+              <span className="font-semibold text-white">Nandurbar (6 Talukas, 955 Villages)</span>
             </div>
             <div>
-              <span className="text-slate-400 block">Focal Sectors:</span>
-              <span className="font-semibold text-white">Education, Health, Water</span>
+              <span className="text-slate-400 block">Service Modules:</span>
+              <span className="font-semibold text-white">Education, Health, Water, Sanitation, Roads</span>
             </div>
             <div>
-              <span className="text-slate-400 block">Analytical Framework:</span>
-              <span className="font-semibold text-white">GIS Spatial Buffer + CGI</span>
+              <span className="text-slate-400 block">Analytical Index:</span>
+              <span className="font-semibold text-white">4-Indicator Relative Education Gap</span>
             </div>
             <div>
-              <span className="text-slate-400 block">Integration Phase:</span>
-              <span className="font-semibold text-emerald-400">Data Curation Active</span>
+              <span className="text-slate-400 block">Data Status:</span>
+              <span className="font-semibold text-emerald-400">Audited Processed Datasets</span>
             </div>
           </div>
         </div>

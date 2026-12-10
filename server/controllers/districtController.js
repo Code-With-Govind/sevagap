@@ -6,7 +6,7 @@ export const districtController = {
     try {
       const { data, source } = await districtModel.getAll();
       return successResponse(res, {
-        message: 'Districts retrieved successfully',
+        message: 'Nandurbar district baseline retrieved successfully',
         data,
         source,
       });
@@ -22,7 +22,7 @@ export const districtController = {
 
       if (!data) {
         return errorResponse(res, {
-          message: `District with identifier '${districtId}' was not found.`,
+          message: `District '${districtId}' is outside the Nandurbar-only project scope.`,
           statusCode: 404,
           errorCode: 'DISTRICT_NOT_FOUND',
         });
@@ -37,5 +37,54 @@ export const districtController = {
       next(err);
     }
   },
-};
 
+  async getTalukas(req, res, next) {
+    try {
+      const { data, source } = await districtModel.getTalukas();
+      return successResponse(res, {
+        message: 'Nandurbar 6-taluka master features retrieved successfully',
+        data,
+        source,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async getTalukaById(req, res, next) {
+    try {
+      const { talukaId } = req.params;
+      const { data, source } = await districtModel.getTalukaById(talukaId);
+
+      if (!data) {
+        return errorResponse(res, {
+          message: `Taluka '${talukaId}' was not found in Nandurbar district.`,
+          statusCode: 404,
+          errorCode: 'TALUKA_NOT_FOUND',
+        });
+      }
+
+      return successResponse(res, {
+        message: `Taluka profile for '${data.taluka_name}' retrieved successfully`,
+        data,
+        source,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async getVillages(req, res, next) {
+    try {
+      const { taluka = '', search = '', matched = '' } = req.query;
+      const { data, source } = await districtModel.getVillages({ taluka, search, matched });
+      return successResponse(res, {
+        message: `Retrieved ${data.totalCount} of ${data.masterVillageTotal} Nandurbar village records`,
+        data,
+        source,
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+};

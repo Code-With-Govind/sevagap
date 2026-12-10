@@ -1,0 +1,7 @@
+taluka_name,total_schools,electricity_available,electricity_not_available,electricity_not_functional,all_weather_road,ramps_available,library_available,playground_available,internet_available,packaged_water_available,electricity_available_pct,electricity_not_available_pct,electricity_not_functional_pct,all_weather_road_pct,ramps_available_pct,library_available_pct,playground_available_pct,internet_available_pct,packaged_water_available_pct
+Akkalkuwa,411,193,184,34,345,312,329,263,161,7,46.96,44.77,8.27,83.94,75.91,80.05,63.99,39.17,1.7
+Akrani,332,119,171,42,271,253,281,145,45,5,35.84,51.51,12.65,81.63,76.2,84.64,43.67,13.55,1.51
+Nandurbar,380,340,22,18,376,378,348,352,304,12,89.47,5.79,4.74,98.95,99.47,91.58,92.63,80.0,3.16
+Nawapur,373,217,45,111,368,350,350,332,210,15,58.18,12.06,29.76,98.66,93.83,93.83,89.01,56.3,4.02
+Shahada,407,353,33,21,388,381,372,342,246,10,86.73,8.11,5.16,95.33,93.61,91.4,84.03,60.44,2.46
+Taloda,196,156,1,39,179,183,178,146,107,2,79.59,0.51,19.9,91.33,93.37,90.82,74.49,54.59,1.02

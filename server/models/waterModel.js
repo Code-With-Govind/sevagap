@@ -1,71 +1,64 @@
 import { db } from '../config/db.js';
-import { FALLBACK_WATER, FALLBACK_DISTRICTS } from '../services/dataStore.js';
+import {
+  NANDURBAR_WATER_DISTRICT,
+  NANDURBAR_WATER_BUCKETS,
+  NANDURBAR_SCOPE_AND_LIMITATIONS,
+} from '../services/dataStore.js';
 
 export const waterModel = {
   async getAll() {
+    let summary = NANDURBAR_WATER_DISTRICT;
+    let buckets = NANDURBAR_WATER_BUCKETS;
+    let source = 'Jal Jeevan Mission (SevaGap_Water_FHTC_District_Cleaned.csv)';
+
     try {
       if (db.isConnected) {
-        const [rows] = await db.query(`
-          SELECT w.*, d.district_name, d.division, d.region_type
-          FROM water_data w
-          JOIN districts d ON w.district_id = d.district_id
-          ORDER BY d.district_name ASC
-        `);
-        return { data: rows, source: 'MySQL Database' };
-      }
-    } catch (err) {
-      console.warn(`[waterModel] DB query failed (${err.message}). Using fallback data.`);
-    }
-
-    const data = FALLBACK_WATER.map((w) => {
-      const d = FALLBACK_DISTRICTS.find((dist) => dist.district_id === w.district_id) || {};
-      return { ...w, district_name: d.district_name || w.district_id, division: d.division || 'Unknown' };
-    });
-    return { data, source: 'Development sample data (In-memory)' };
-  },
-
-  async getByDistrict(districtId) {
-    try {
-      if (db.isConnected) {
-        const [rows] = await db.query(
-          `SELECT w.*, d.district_name, d.division FROM water_data w JOIN districts d ON w.district_id = d.district_id WHERE w.district_id = ?`,
-          [districtId]
+        const [sumRows] = await db.query('SELECT * FROM water_data WHERE district_id = "nandurbar"');
+        const [bucketRows] = await db.query(
+          'SELECT * FROM water_coverage_buckets WHERE district_id = "nandurbar" ORDER BY sort_order ASC'
         );
-        if (rows.length > 0) return { data: rows[0], source: 'MySQL Database' };
+        if (sumRows.length > 0 && bucketRows.length > 0) {
+          summary = {
+            ...sumRows[0],
+            fhtc_coverage_rate: Number(sumRows[0].fhtc_coverage_rate),
+          };
+          buckets = bucketRows;
+          source = 'MySQL Database (sevagap_db) — Jal Jeevan Mission';
+        }
       }
     } catch (err) {
-      console.warn(`[waterModel] DB query failed (${err.message}). Using fallback data.`);
+      console.warn(`[waterModel] DB query failed (${err.message}). Using processed file store.`);
     }
-
-    const item = FALLBACK_WATER.find((w) => w.district_id.toLowerCase() === districtId.toLowerCase());
-    if (!item) return { data: null, source: 'Development sample data (In-memory)' };
-    const d = FALLBACK_DISTRICTS.find((dist) => dist.district_id === item.district_id) || {};
-    return { data: { ...item, district_name: d.district_name, division: d.division }, source: 'Development sample data (In-memory)' };
-  },
-
-  async getSummary() {
-    const { data } = await this.getAll();
-    if (!data || data.length === 0) return { data: null };
-
-    const count = data.length;
-    const avgFhtc = (data.reduce((acc, curr) => acc + Number(curr.fhtc_coverage_rate), 0) / count).toFixed(1);
-    const totalVillages = data.reduce((acc, curr) => acc + Number(curr.total_villages), 0);
-    const totalHarGharJal = data.reduce((acc, curr) => acc + Number(curr.har_ghar_jal_villages), 0);
-    const totalLabs = data.reduce((acc, curr) => acc + Number(curr.testing_labs_count), 0);
 
     return {
       data: {
-        totalDistrictsMonitored: count,
-        avgFhtcCoverageRate: `${avgFhtc}%`,
-        totalSurveyedVillages: totalVillages.toLocaleString(),
-        totalHarGharJalVillages: totalHarGharJal.toLocaleString(),
-        villageSaturationPercentage: `${((totalHarGharJal / totalVillages) * 100).toFixed(1)}%`,
-        activeTestingLaboratories: totalLabs,
-        nationalTarget: '100% Functional Tap Connections',
-        reportingYear: '2023-24',
+        districtSummary: summary,
+        coverageBuckets: buckets,
+        limitations: [
+          NANDURBAR_SCOPE_AND_LIMITATIONS[4],
+          'The 10 non-PWS habitations fall outside the 6 coverage categories (2,999 categorized habitations + 10 non-PWS = 3,009 total).',
+          'Reported FHTC connections (~68.66% of 361,645 households across categorized habitations) do not independently verify water continuity, potability, or seasonal reliability.',
+        ],
       },
-      source: 'Jal Jeevan Mission Aggregated Indicator',
+      source,
+    };
+  },
+
+  async getByDistrict(districtId) {
+    if (String(districtId || '').toLowerCase() !== 'nandurbar') {
+      return { data: null, source: 'Nandurbar District Only Scope' };
+    }
+    return this.getAll();
+  },
+
+  async getSummary() {
+    const { data, source } = await this.getAll();
+    return {
+      data: {
+        ...data.districtSummary,
+        limitations: data.limitations,
+      },
+      source,
     };
   },
 };
-

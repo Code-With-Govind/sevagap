@@ -1,22 +1,22 @@
-# SevaGap — District Public Service Infrastructure & Equity Analytics
+# SevaGap — Nandurbar District Public Service Gap Analysis (LGD 486)
 
-SevaGap is an empirical spatial analytics and regional disparity benchmarking platform developed for Maharashtra state. The initiative evaluates how public welfare services—specifically **School Education (UDISE+)**, **Public Healthcare Facilities**, and **Safe Drinking Water (Jal Jeevan Mission)**—are spatially distributed across administrative districts and talukas.
+SevaGap is a data-bounded public infrastructure analytics platform focused exclusively on **Nandurbar District (Maharashtra, LGD Code 486)** across **6 Talukas** (`Akkalkuwa`, `Akrani`, `Nandurbar`, `Nawapur`, `Shahada`, `Taloda`) and **955 Villages**. It integrates audited datasets across **School Education (UDISE+ 2025-26)**, **Public Healthcare Facilities & Road Proximity**, **Drinking Water (Jal Jeevan Mission)**, **Administrative Sanitation Coverage (SBM-G)**, and **OpenStreetMap Road Networks**.
 
 ---
 
 ## 🏛️ System Architecture
 
 ```
-React Frontend (Vite + Tailwind CSS + Leaflet)
+React Frontend (Vite + Tailwind CSS + Recharts + Leaflet)
        │
        ▼ (HTTP / JSON via Axios)
 Express.js REST API Server (Node.js MVC on Port 5000)
        │
-       ▼ (mysql2 Connection Pool)
-MySQL Database (`sevagap_db` on Port 3306)
+       ▼ (mysql2 Connection Pool / Audited Processed Store)
+MySQL Database (`sevagap_db` on Port 3306) ◄── server/data/processed/ (CSV & JSON)
 ```
 
-> **Resilient Development Architecture**: If MySQL is offline or undergoing configuration, the Express backend automatically operates in standalone mode, seamlessly serving development placeholder datasets without crashing.
+> **Resilient File-Backed Store**: When MySQL is offline, the Express server reads directly from the audited datasets in `server/data/processed/`, ensuring full data parity (`dataStatus: 'AUDITED_PROCESSED'`).
 
 ---
 
@@ -26,170 +26,109 @@ MySQL Database (`sevagap_db` on Port 3306)
 sevagap/
 ├── public/                 # Static public assets
 ├── src/                    # Frontend source code (React 19 + Vite 8)
-│   ├── assets/             # Images and SVG icons
-│   ├── components/         # Reusable UI & visualization components
+│   ├── components/
 │   │   ├── charts/         # DistrictComparisonChart, ReusableBarChart, ReusablePieChart
 │   │   ├── common/         # SummaryCard, PercentageIndicator, SectionHeader
-│   │   ├── dashboard/      # HealthcareMap (Leaflet GIS), InteractiveMapPlaceholder
-│   │   └── layout/         # Navbar (responsive hamburger), Footer, Layout shell
-│   ├── data/               # Structured metadata and local fallback data
-│   │   ├── aboutData.js    # 8 standardized About sections + official links
-│   │   └── placeholderData.js # Sample district indicators
-│   ├── pages/              # 6 interconnected views
-│   │   ├── Home.jsx        # Overview statewide dashboard & KPI cards
-│   │   ├── DistrictAnalysis.jsx # District disparity & composite index inspector
-│   │   ├── Education.jsx   # UDISE+ school PTR, electrification & digital labs
-│   │   ├── Healthcare.jsx  # PHC coverage, bed density & Leaflet GIS map
-│   │   ├── DrinkingWater.jsx # JJM tap connection saturation & testing labs
-│   │   └── About.jsx       # Complete documentation & official portal links
-│   ├── services/
-│   │   └── api.js          # Centralized Axios client with fallback
-│   ├── App.jsx             # React Router v7 routes with code-splitting
-│   ├── main.jsx            # React root mount
-│   └── index.css           # Tailwind CSS v4 styling & Leaflet overrides
+│   │   ├── dashboard/      # HealthcareMap (Leaflet GIS — strictly 4 mapped facilities)
+│   │   └── layout/         # Navbar (6 clean items), Footer, Layout shell
+│   ├── data/
+│   │   ├── aboutData.js    # 8 standardized About sections + official links + caveats
+│   │   └── nandurbarData.js # Audited Nandurbar static mirror (when backend is offline)
+│   ├── pages/
+│   │   ├── Home.jsx        # Nandurbar Overview, 6-taluka ranking, Sanitation & Roads sections
+│   │   ├── DistrictAnalysis.jsx # Taluka spotlight, Sanitation block data & 955-Village Explorer
+│   │   ├── Education.jsx   # UDISE+ 2025-26: 2,099 schools, 795 matched vs 160 unmatched villages
+│   │   ├── Healthcare.jsx  # 16 validated records clearly separated from 4 mapped coordinates
+│   │   ├── DrinkingWater.jsx # District-level JJM summary (3,009 habitations, 6 coverage buckets)
+│   │   └── About.jsx       # Methodology, official links & audited data limitations
+│   ├── services/api.js     # Centralized Axios client
+│   └── App.jsx             # React Router v7 routes (/district-analysis & /taluka-analysis)
 │
 ├── server/                 # Backend REST API Engine (Node.js + Express)
-│   ├── config/
-│   │   └── db.js           # MySQL connection pool with resilient fallback
-│   ├── controllers/        # Request handlers with standardized JSON envelopes
-│   │   ├── districtController.js
-│   │   ├── educationController.js
-│   │   ├── healthcareController.js
-│   │   ├── waterController.js
-│   │   └── analyticsController.js
-│   ├── database/           # Database scripts & schema definitions
-│   │   ├── schema.sql      # Tables: districts, education_data, healthcare_data, water_data
-│   │   ├── seed.sql        # Sample records with data_status='PLACEHOLDER'
-│   │   └── initDb.js       # Automated database migration runner
+│   ├── data/processed/     # Audited CSV & JSON datasets for Nandurbar (6 Talukas, 955 Villages)
+│   ├── config/db.js        # MySQL connection pool
+│   ├── controllers/        # Standardized JSON handlers
+│   ├── database/
+│   │   ├── schema.sql      # Schema for sevagap_db (districts, talukas, villages, water buckets, etc.)
+│   │   ├── seed.sql        # Baseline SQL record for Nandurbar (LGD 486)
+│   │   ├── seedNandurbar.js # Full CSV/JSON importer + DB count validator
+│   │   └── initDb.js       # Schema migration + full import + count verification runner
 │   ├── middleware/         # errorHandler.js, validator.js
-│   ├── models/             # Database queries & data aggregation
-│   ├── routes/             # REST route definitions
-│   ├── services/           # In-memory synchronized fallback store
-│   ├── utils/              # responseHandler.js, standard response envelope
-│   ├── .env.example        # Backend environment template
-│   ├── app.js              # Express app setup (for testing & execution)
-│   ├── server.js           # Server listen entrypoint (Port 5000)
-│   └── testEndpoints.js    # Automated 15-endpoint verification test suite
-│
-├── .env.example            # Frontend environment template
-├── vercel.json             # Vercel SPA routing rewrite rules
-└── package.json            # Frontend scripts & dependencies
+│   ├── models/             # MySQL queries & processed data loaders
+│   ├── routes/             # REST endpoints
+│   ├── services/dataStore.js # Processed CSV/JSON loader
+│   ├── utils/csvParser.js  # Zero-dependency RFC-4180 CSV parser
+│   └── testEndpoints.js    # Automated 21-check API & count verification suite
 ```
 
 ---
 
 ## ⚡ Quick Start Guide
 
-### 1. Prerequisites
-- **Node.js**: v18.0.0 or higher (v24 tested)
-- **MySQL**: MySQL 8.0 or XAMPP MySQL (optional during development due to automatic fallback mode)
-
----
-
-### 2. Frontend Setup & Run
+### 1. Frontend & Backend Dependencies
 ```powershell
-# In the root repository directory:
 npm install
+npm install --prefix server
+```
 
-# Start Vite development server:
+### 2. Import Audited Nandurbar Data into Local MySQL (`sevagap_db`)
+Ensure MySQL is running and your local credentials are configured in `server/.env` (see `server/.env.example`):
+
+> **Non-Destructive Migration & Controlled Seeding Safety:**
+> - `npm run db:init` executes strictly **non-destructive** `CREATE TABLE IF NOT EXISTS` plus full `INFORMATION_SCHEMA` column checks across all **10 project tables**, using **neutral nullable/zero/`'UNKNOWN'` defaults** (never applying Nandurbar numbers to legacy rows) and upgrading any legacy `ON DELETE CASCADE` foreign keys to `ON DELETE RESTRICT`.
+> - `npm run db:seed -- --confirm-replace-dataset` is **explicitly opt-in**. It UPSERTs the verified `nandurbar` district (LGD 486) and 6 talukas, replaces ONLY managed child dataset rows matching `(district_id = 'nandurbar' AND data_status IN ('AUDITED_PROCESSED', 'PLACEHOLDER')) OR data_status = 'PLACEHOLDER'` (preserving any custom user rows), verifies all DB counts **before** `COMMIT` (rolling back on any mismatch), and only cleans up legacy `PLACEHOLDER` parent districts that have zero remaining child rows.
+
+```powershell
+# Step 1: Non-destructive schema creation & additive column migration
+cd server
+npm run db:init
+
+# Step 2: Explicitly controlled project dataset import & row-count verification
+npm run db:seed -- --confirm-replace-dataset
+```
+*(Running `npm run db:seed` without `--confirm-replace-dataset` safely aborts without modifying any data.)*
+
+### 3. Start Servers Locally
+```powershell
+# Terminal 1 (Backend on port 5000):
+cd server; npm start
+
+# Terminal 2 (Frontend on port 5173):
 npm run dev
 ```
-The frontend will start at: `http://localhost:5173`
-
----
-
-### 3. Backend Setup & Run
-```powershell
-# Navigate to or target the server directory:
-npm install --prefix server
-
-# Start the Express API server:
-node server/server.js
-# Or with auto-reload:
-npm run dev --prefix server
-```
-The backend server will start at: `http://localhost:5000`
-
----
-
-### 4. MySQL Database Setup (`sevagap_db`)
-Configure your database password in `server/.env` if applicable:
-```env
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=your_password_here
-DB_NAME=sevagap_db
-```
-Then run the automated database initialization script:
-```powershell
-node server/database/initDb.js
-```
-This automatically creates:
-1. Database `sevagap_db`
-2. Table `districts` (Primary key: `district_id`)
-3. Table `education_data` (Foreign key: `district_id` $\rightarrow$ `districts`)
-4. Table `healthcare_data` (Foreign key: `district_id` $\rightarrow$ `districts`)
-5. Table `water_data` (Foreign key: `district_id` $\rightarrow$ `districts`)
-6. Populates sample development records carrying `data_status = 'PLACEHOLDER'`.
 
 ---
 
 ## 📡 REST API Reference
 
-All API responses follow a strict, standardized JSON contract:
-
-```json
-{
-  "success": true,
-  "message": "Data retrieved successfully",
-  "data": {},
-  "meta": {
-    "dataStatus": "PLACEHOLDER",
-    "source": "Development sample data",
-    "reportingYear": "2023-24",
-    "timestamp": "2026-11-02T15:45:00.000Z"
-  }
-}
-```
-
-### Endpoints Table
-
 | Category | HTTP Method | Endpoint | Description |
 | :--- | :--- | :--- | :--- |
-| **Health** | `GET` | `/api/health` | Service and database connectivity status |
-| **Districts** | `GET` | `/api/districts` | Master list of monitored districts |
-| **Districts** | `GET` | `/api/districts/:districtId` | Single district profile by ID (e.g. `pune`) |
-| **Education** | `GET` | `/api/education` | All education indicators joined with districts |
-| **Education** | `GET` | `/api/education/summary` | Statewide PTR, electrification & lab averages |
-| **Education** | `GET` | `/api/education/:districtId` | District-specific education indicators |
-| **Healthcare** | `GET` | `/api/healthcare` | All healthcare metrics joined with districts |
-| **Healthcare** | `GET` | `/api/healthcare/facilities` | Facility pins with lat/lng for Leaflet GIS map |
-| **Healthcare** | `GET` | `/api/healthcare/:districtId` | District-specific healthcare indicators |
-| **Drinking Water** | `GET` | `/api/water` | All JJM tap connection metrics |
-| **Drinking Water** | `GET` | `/api/water/summary` | Statewide tap saturation & lab totals |
-| **Drinking Water** | `GET` | `/api/water/:districtId` | District-specific tap coverage indicators |
-| **Dashboard** | `GET` | `/api/analytics/dashboard` | Statewide summary KPI cards for Home view |
-| **Dashboard** | `GET` | `/api/analytics/district-comparison` | Multi-sector comparison dataset for Recharts |
+| **Health** | `GET` | `/api/health` | Service and MySQL connectivity status |
+| **District** | `GET` | `/api/districts` | Nandurbar district baseline (LGD 486) |
+| **District** | `GET` | `/api/districts/nandurbar` | Nandurbar district record (returns 404 for other districts) |
+| **Talukas** | `GET` | `/api/districts/talukas` | All 6 Nandurbar talukas ranked by Relative Gap Index |
+| **Talukas** | `GET` | `/api/districts/talukas/:talukaId` | Single taluka profile (`akrani`, `akkalkuwa`, etc.) |
+| **Villages** | `GET` | `/api/districts/villages` | Filterable 955-village education matching records (`?taluka=&search=&matched=`) |
+| **Education** | `GET` | `/api/education` | 2,099 schools, 795 matched vs 160 unmatched villages & taluka gaps |
+| **Healthcare** | `GET` | `/api/healthcare` | Full 16 validated records + 4 mapped facilities |
+| **Healthcare** | `GET` | `/api/healthcare/facilities` | Strictly the 4 coordinate-bearing mapped facilities |
+| **Water** | `GET` | `/api/water` | District-level JJM summary (3,009 habitations, 6 buckets) |
+| **Dashboard** | `GET` | `/api/analytics/dashboard` | Combined KPI cards, Sanitation & OSM Transportation summaries |
+| **Comparison** | `GET` | `/api/analytics/district-comparison` | 6-taluka Relative Education Gap comparison |
+| **Sanitation** | `GET` | `/api/analytics/sanitation` | 6-block Phase-I & Phase-II IHHL administrative coverage |
+| **Transport** | `GET` | `/api/analytics/transportation` | 8 OSM road classes & documented 2,501.46 vs 2,501.49 km discrepancy |
 
-### Testing Endpoints
-To verify all 15 endpoints in-process, run:
+### Verification Tests
 ```powershell
-node server/testEndpoints.js
+cd server; npm test
 ```
 
 ---
 
-## 🔗 Official Data Sources & References
+## ⚠️ Documented Data Integrity & Limitations
 
-- **UDISE+ (Department of School Education & Literacy)**: [https://udiseplus.gov.in/](https://udiseplus.gov.in/)
-- **Jal Jeevan Mission (Ministry of Jal Shakti)**: [https://ejalshakti.gov.in/jjmreport/](https://ejalshakti.gov.in/jjmreport/)
-- **Open Government Data (OGD) Platform India**: [https://data.gov.in/](https://data.gov.in/)
-- **Maharashtra Village Directory (MahaVillages)**: [https://mahavillages.mahabhumi.gov.in/](https://mahavillages.mahabhumi.gov.in/)
-- **Healthcare Facility Repository**: State Public Health Department & NHP (location validation in progress).
-
----
-
-## ⚠️ Important Disclaimer on Data
-
-> **All development indicator values and calculations currently displayed on the frontend and served by the API are explicitly labeled as `DEMO DATA` / `data_status = 'PLACEHOLDER'`.** They serve to validate the software architecture and must never be cited or presented as actual Maharashtra findings until data collection, statistical normalization, and GIS verification are completed.
+1. **Education Record Matching:** 1,897 rural records match 795 of 955 villages; 160 villages have 0 matched records and 202 urban records lack `villagecode`. *0 matched records reflects matching only, not absence of nearby physical schools.*
+2. **Healthcare Coordinates:** Only 4 of 16 validated directory records carry coordinates; 12 lack coordinates (75%), and 0 have official taluka assignments.
+3. **Drinking Water Granularity:** Available strictly at district summary level (3,009 habitations, 10 non-PWS, 361,645 households, ~68.66% reported connections). No taluka or village water estimates are fabricated.
+4. **Sanitation Coverage:** Reported 100% administrative coverage includes Phase-I community toilets (2,051 HH) and does not verify daily usage or maintenance.
+5. **OSM Road Network Discrepancy:** Category summary CSV totals sum to `2,501.49 km`, whereas the master feature and proximity audit reports cite `2,501.46 km` across 7,434 OSM source records (0.03 km rounding variance). Not split by taluka due to missing boundary polygons.

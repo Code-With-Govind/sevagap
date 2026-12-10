@@ -21,12 +21,12 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed max-w-sm mb-4">
-              An empirical spatial analytics and decision-support platform assessing regional disparity and spatial accessibility in Education, Healthcare, and Drinking Water across Maharashtra.
+              A data-bounded public infrastructure analytics platform for Nandurbar District (LGD Code 486), Maharashtra—covering 6 Talukas and 955 Villages across Education, Healthcare, Drinking Water, Sanitation, and Road Networks.
             </p>
-            <div className="p-3 rounded-lg bg-slate-800/80 border border-slate-700/80 text-[11px] text-amber-300 flex items-start gap-2">
-              <ShieldAlert className="w-4 h-4 shrink-0 text-amber-400 mt-0.5" />
+            <div className="p-3 rounded-lg bg-slate-800/80 border border-slate-700/80 text-[11px] text-sky-200 flex items-start gap-2">
+              <ShieldAlert className="w-4 h-4 shrink-0 text-sky-400 mt-0.5" />
               <p>
-                <strong>Methodology Status:</strong> Active data collection, statistical cleaning, and GIS hospital coordinate validation in progress. Dashboard reflects architectural placeholders.
+                <strong>Data Scope:</strong> Uses audited processed Nandurbar datasets (6 Talukas, 955 Villages). Granularity limits—such as district-only water records and 4 of 16 geocoded hospitals—are explicitly surfaced.
               </p>
             </div>
           </div>
@@ -44,7 +44,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link to="/district-analysis" className="text-slate-400 hover:text-white transition-colors">
-                  District Comparison
+                  Taluka & Village Analysis
                 </Link>
               </li>
               <li>
@@ -126,7 +126,7 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-slate-800 pt-6 mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} SevaGap Research Project. Developed for Maharashtra Public Policy & Spatial Equity.</p>
+          <p>© {new Date().getFullYear()} SevaGap Research Project. Developed for Nandurbar District Public Service Gap Analysis.</p>
           <div className="flex items-center gap-4">
             <span>Built with React + Vite + Tailwind CSS</span>
             <span>•</span>

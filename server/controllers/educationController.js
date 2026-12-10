@@ -42,7 +42,7 @@ export const educationController = {
     try {
       const { data, source } = await educationModel.getSummary();
       return successResponse(res, {
-        message: 'Statewide education summary retrieved successfully',
+        message: 'Nandurbar district education summary retrieved successfully',
         data,
         source,
       });

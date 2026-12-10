@@ -13,14 +13,14 @@ function CustomTooltip({ active, payload, label }) {
   if (active && payload && payload.length) {
     return (
       <div className="bg-white/95 backdrop-blur-xs p-3 rounded-lg shadow-lg border border-slate-200 text-xs">
-        <p className="font-bold text-slate-800 mb-2">{label} District</p>
+        <p className="font-bold text-slate-800 mb-2">{label} Taluka</p>
         {payload.map((entry, index) => (
           <div key={`tooltip-${index}`} className="flex items-center justify-between gap-4 py-0.5">
             <span className="flex items-center gap-1.5 text-slate-600">
               <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: entry.color }} />
               {entry.name}:
             </span>
-            <span className="font-semibold text-slate-900">{entry.value}</span>
+            <span className="font-semibold text-slate-900">{entry.value}%</span>
           </div>
         ))}
       </div>
@@ -43,16 +43,16 @@ export default function DistrictComparisonChart({ data, height = 360, title, sub
         <ResponsiveContainer>
           <BarChart
             data={data}
-            margin={{ top: 10, right: 10, left: -20, bottom: 25 }}
+            margin={{ top: 10, right: 10, left: -15, bottom: 20 }}
           >
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
             <XAxis
-              dataKey="district"
+              dataKey="taluka"
               stroke="#64748b"
               fontSize={11}
               tickLine={false}
               interval={0}
-              angle={-30}
+              angle={-15}
               textAnchor="end"
             />
             <YAxis
@@ -67,11 +67,12 @@ export default function DistrictComparisonChart({ data, height = 360, title, sub
               verticalAlign="top"
               align="right"
               iconType="circle"
-              wrapperStyle={{ fontSize: '12px', paddingBottom: '12px' }}
+              wrapperStyle={{ fontSize: '11px', paddingBottom: '12px' }}
             />
-            <Bar name="Education Score" dataKey="education" fill="#6366f1" radius={[4, 4, 0, 0]} />
-            <Bar name="Healthcare Score" dataKey="healthcare" fill="#10b981" radius={[4, 4, 0, 0]} />
-            <Bar name="Drinking Water Score" dataKey="water" fill="#0ea5e9" radius={[4, 4, 0, 0]} />
+            <Bar name="Electricity Gap (%)" dataKey="electricityGapPct" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+            <Bar name="Internet Gap (%)" dataKey="internetGapPct" fill="#6366f1" radius={[4, 4, 0, 0]} />
+            <Bar name="Road Gap (%)" dataKey="roadGapPct" fill="#0ea5e9" radius={[4, 4, 0, 0]} />
+            <Bar name="Unmatched Villages (%)" dataKey="unmatchedVillagePct" fill="#ef4444" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </div>

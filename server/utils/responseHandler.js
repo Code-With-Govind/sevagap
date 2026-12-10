@@ -1,14 +1,14 @@
 /**
- * Standardized API Response Helper for SevaGap REST Services
+ * Standardized API Response Helper for SevaGap REST Services (Nandurbar District - LGD 486)
  */
 
 export function successResponse(res, {
   message = 'Data retrieved successfully',
   data = null,
   statusCode = 200,
-  dataStatus = 'PLACEHOLDER',
-  source = 'Development sample data',
-  reportingYear = '2023-24',
+  dataStatus = 'AUDITED_PROCESSED',
+  source = 'Nandurbar Audited Processed Datasets',
+  reportingYear = 'UDISE+ 2025-26 / Audited 2026',
   extraMeta = {},
 }) {
   return res.status(statusCode).json({
@@ -16,6 +16,7 @@ export function successResponse(res, {
     message,
     data,
     meta: {
+      district: 'Nandurbar (LGD 486)',
       dataStatus,
       source,
       reportingYear,
@@ -41,4 +42,3 @@ export function errorResponse(res, {
     },
   });
 }
-

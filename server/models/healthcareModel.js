@@ -1,53 +1,78 @@
 import { db } from '../config/db.js';
-import { FALLBACK_HEALTHCARE, FALLBACK_DISTRICTS, FALLBACK_HEALTHCARE_FACILITIES } from '../services/dataStore.js';
+import {
+  NANDURBAR_HEALTHCARE_DISTRICT,
+  NANDURBAR_HEALTHCARE_FACILITIES,
+  NANDURBAR_HEALTHCARE_QUALITY,
+  NANDURBAR_SCOPE_AND_LIMITATIONS,
+} from '../services/dataStore.js';
 
 export const healthcareModel = {
   async getAll() {
+    let summary = NANDURBAR_HEALTHCARE_DISTRICT;
+    let facilities = NANDURBAR_HEALTHCARE_FACILITIES;
+    let source = 'hospital_directory.csv (Nandurbar Audited)';
+
     try {
       if (db.isConnected) {
-        const [rows] = await db.query(`
-          SELECT h.*, d.district_name, d.division, d.region_type
-          FROM healthcare_data h
-          JOIN districts d ON h.district_id = d.district_id
-          ORDER BY d.district_name ASC
-        `);
-        return { data: rows, source: 'MySQL Database' };
+        const [sumRows] = await db.query('SELECT * FROM healthcare_data WHERE district_id = "nandurbar"');
+        const [facRows] = await db.query('SELECT * FROM healthcare_facilities ORDER BY sr_no ASC');
+        if (sumRows.length > 0 && facRows.length > 0) {
+          summary = sumRows[0];
+          facilities = facRows.map((f) => ({
+            ...f,
+            has_coordinates: Boolean(f.has_coordinates),
+            latitude: f.latitude !== null ? Number(f.latitude) : null,
+            longitude: f.longitude !== null ? Number(f.longitude) : null,
+            approx_nearest_road_km: f.approx_nearest_road_km !== null ? Number(f.approx_nearest_road_km) : null,
+          }));
+          source = 'MySQL Database (sevagap_db) — hospital_directory.csv';
+        }
       }
     } catch (err) {
-      console.warn(`[healthcareModel] DB query failed (${err.message}). Using fallback data.`);
+      console.warn(`[healthcareModel] DB query failed (${err.message}). Using processed file store.`);
     }
 
-    const data = FALLBACK_HEALTHCARE.map((h) => {
-      const d = FALLBACK_DISTRICTS.find((dist) => dist.district_id === h.district_id) || {};
-      return { ...h, district_name: d.district_name || h.district_id, division: d.division || 'Unknown' };
-    });
-    return { data, source: 'Development sample data (In-memory)' };
+    const mappedFacilities = facilities.filter((f) => f.has_coordinates);
+
+    return {
+      data: {
+        districtSummary: summary,
+        allValidatedFacilities: facilities,
+        mappedFacilities,
+        qualitySummary: NANDURBAR_HEALTHCARE_QUALITY,
+        provisionalLocationBreakdown: [
+          { name: 'Nandurbar (Provisional Address Text)', value: 9, color: '#0284c7' },
+          { name: 'Shahada (Provisional Address Text)', value: 5, color: '#10b981' },
+          { name: 'Needs Verification (Ambiguous Address)', value: 2, color: '#f59e0b' },
+        ],
+        limitations: [
+          NANDURBAR_SCOPE_AND_LIMITATIONS[3],
+          'The district healthcare dataset contains 16 directory records (0 officially assigned to talukas); only 4 have valid coordinates (25%) while 12 are missing coordinates (75%).',
+          'Road-proximity distances are approximate straight-line distances to mapped OSM segments for those 4 coordinate-bearing facilities only, NOT driving or travel times.',
+        ],
+      },
+      source,
+    };
   },
 
   async getByDistrict(districtId) {
-    try {
-      if (db.isConnected) {
-        const [rows] = await db.query(
-          `SELECT h.*, d.district_name, d.division FROM healthcare_data h JOIN districts d ON h.district_id = d.district_id WHERE h.district_id = ?`,
-          [districtId]
-        );
-        if (rows.length > 0) return { data: rows[0], source: 'MySQL Database' };
-      }
-    } catch (err) {
-      console.warn(`[healthcareModel] DB query failed (${err.message}). Using fallback data.`);
+    if (String(districtId || '').toLowerCase() !== 'nandurbar') {
+      return { data: null, source: 'Nandurbar District Only Scope' };
     }
-
-    const item = FALLBACK_HEALTHCARE.find((h) => h.district_id.toLowerCase() === districtId.toLowerCase());
-    if (!item) return { data: null, source: 'Development sample data (In-memory)' };
-    const d = FALLBACK_DISTRICTS.find((dist) => dist.district_id === item.district_id) || {};
-    return { data: { ...item, district_name: d.district_name, division: d.division }, source: 'Development sample data (In-memory)' };
+    return this.getAll();
   },
 
   async getFacilities() {
+    const { data, source } = await this.getAll();
     return {
-      data: FALLBACK_HEALTHCARE_FACILITIES,
-      source: 'State Public Health Portal (Coordinates validation in progress)',
+      data: data.mappedFacilities,
+      source,
+      extraMeta: {
+        totalValidatedRecords: data.allValidatedFacilities.length,
+        mappedFacilitiesWithCoordinates: data.mappedFacilities.length,
+        missingCoordinatesCount: data.allValidatedFacilities.length - data.mappedFacilities.length,
+        note: 'Only 4 of 16 validated records have usable coordinates; these 4 do not represent the complete district healthcare network.',
+      },
     };
   },
 };
-

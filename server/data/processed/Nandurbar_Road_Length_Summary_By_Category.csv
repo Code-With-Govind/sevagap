@@ -1,0 +1,9 @@
+road_class,Road_Segment_Count,Total_Length_KM,Average_Length_KM
+Village road,5998,1322.96,0.221
+Cart track,747,574.1,0.769
+Other district road,346,334.94,0.968
+Major district road,125,103.47,0.828
+State highway,119,89.55,0.752
+National highway,85,74.81,0.88
+Footpath,13,1.09,0.084
+Not classified,1,0.57,0.567

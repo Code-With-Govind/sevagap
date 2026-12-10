@@ -14,7 +14,7 @@ import {
 
 const NAV_ITEMS = [
   { name: 'Home', path: '/', icon: BarChart3 },
-  { name: 'District Analysis', path: '/district-analysis', icon: Map },
+  { name: 'Taluka Analysis', path: '/district-analysis', icon: Map },
   { name: 'Education', path: '/education', icon: GraduationCap },
   { name: 'Healthcare', path: '/healthcare', icon: Activity },
   { name: 'Drinking Water', path: '/drinking-water', icon: Droplet },
@@ -47,7 +47,7 @@ export default function Navbar() {
                   Seva<span className="text-blue-600">Gap</span>
                 </span>
                 <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                  MH Beta
+                  Nandurbar • LGD 486
                 </span>
               </div>
               <span className="text-[10px] font-medium text-slate-500 -mt-0.5 hidden sm:block">
@@ -135,8 +135,8 @@ export default function Navbar() {
           })}
 
           <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 px-3">
-            <span>Maharashtra Regional Gap Index</span>
-            <span className="text-emerald-600 font-medium">v0.1 Pre-Release</span>
+            <span>Nandurbar District (6 Talukas)</span>
+            <span className="text-emerald-600 font-medium">Audited Data</span>
           </div>
         </div>
       )}

@@ -40,11 +40,12 @@ export const healthcareController = {
 
   async getFacilities(req, res, next) {
     try {
-      const { data, source } = await healthcareModel.getFacilities();
+      const { data, source, extraMeta } = await healthcareModel.getFacilities();
       return successResponse(res, {
-        message: 'Healthcare facilities for GIS mapping retrieved successfully',
+        message: 'Mapped Nandurbar healthcare facilities (with coordinates) retrieved successfully',
         data,
         source,
+        extraMeta,
       });
     } catch (err) {
       next(err);

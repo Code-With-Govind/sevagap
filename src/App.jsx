@@ -41,6 +41,14 @@ export default function App() {
             }
           />
           <Route
+            path="taluka-analysis"
+            element={
+              <Suspense fallback={<PageLoader />}>
+                <DistrictAnalysis />
+              </Suspense>
+            }
+          />
+          <Route
             path="education"
             element={
               <Suspense fallback={<PageLoader />}>

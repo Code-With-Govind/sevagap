@@ -42,7 +42,7 @@ export const waterController = {
     try {
       const { data, source } = await waterModel.getSummary();
       return successResponse(res, {
-        message: 'Statewide drinking water summary retrieved successfully',
+        message: 'Nandurbar district-level drinking water summary retrieved successfully',
         data,
         source,
       });

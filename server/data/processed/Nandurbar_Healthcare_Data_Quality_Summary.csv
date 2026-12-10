@@ -1,0 +1,7 @@
+Metric,Count,Percentage
+Total Healthcare Facilities,16,100.0
+Facilities with Coordinates,4,25.0
+Facilities Missing Coordinates,12,75.0
+Facilities Provisionally Located in Nandurbar,9,56.25
+Facilities Provisionally Located in Shahada,5,31.25
+Facilities Requiring Location Verification,2,12.5

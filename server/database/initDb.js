@@ -1,14 +1,19 @@
-// SevaGap Database Initializer & Migration Script
+// SevaGap Non-Destructive Database Schema & Full 10-Table Migration Runner
+// 1. Creates sevagap_db and missing tables using CREATE TABLE IF NOT EXISTS.
+// 2. Checks table/column existence and applies additive column migrations across ALL 10 tables
+//    with strictly neutral defaults (legacy records are never populated with Nandurbar values).
+// 3. Upgrades any legacy ON DELETE CASCADE foreign keys to ON DELETE RESTRICT.
+// 4. Never runs seeding automatically; run `npm run db:seed -- --confirm-replace-dataset`.
 import mysql from 'mysql2/promise';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+import { runSafeMigrations } from './migrations.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load .env
 dotenv.config({ path: path.join(__dirname, '../.env') });
 
 const {
@@ -20,11 +25,10 @@ const {
 } = process.env;
 
 export async function initializeDatabase() {
-  console.log(`[SevaGap DB] Attempting connection to MySQL at ${DB_HOST}:${DB_PORT} as '${DB_USER}'...`);
+  console.log(`[SevaGap DB] Connecting to MySQL at ${DB_HOST}:${DB_PORT} for '${DB_NAME}' (non-destructive mode)...`);
 
   let connection;
   try {
-    // Connect without database first to ensure database existence
     connection = await mysql.createConnection({
       host: DB_HOST,
       port: Number(DB_PORT),
@@ -33,38 +37,38 @@ export async function initializeDatabase() {
       multipleStatements: true,
     });
 
-    console.log(`[SevaGap DB] Connected to MySQL Server successfully.`);
+    console.log('[SevaGap DB] Connected to MySQL Server.');
 
-    // 1. Run Schema
     const schemaSql = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf-8');
-    console.log(`[SevaGap DB] Applying schema definitions from schema.sql...`);
+    console.log('[SevaGap DB] Applying non-destructive schema definitions (CREATE TABLE IF NOT EXISTS)...');
     await connection.query(schemaSql);
-    console.log(`[SevaGap DB] Schema applied. Database '${DB_NAME}' and tables created.`);
-
-    // 2. Run Seed
-    const seedSql = fs.readFileSync(path.join(__dirname, 'seed.sql'), 'utf-8');
-    console.log(`[SevaGap DB] Seeding initial development placeholder records...`);
-    await connection.query(seedSql);
-    console.log(`[SevaGap DB] Seed data inserted successfully with data_status = 'PLACEHOLDER'.`);
-
-    // Verify counts
     await connection.changeUser({ database: DB_NAME });
-    const [districts] = await connection.query('SELECT COUNT(*) as count FROM districts');
-    const [edu] = await connection.query('SELECT COUNT(*) as count FROM education_data WHERE data_status = "PLACEHOLDER"');
-    const [health] = await connection.query('SELECT COUNT(*) as count FROM healthcare_data WHERE data_status = "PLACEHOLDER"');
-    const [water] = await connection.query('SELECT COUNT(*) as count FROM water_data WHERE data_status = "PLACEHOLDER"');
 
-    console.log(`[SevaGap DB] Verification complete:`);
-    console.log(` - Districts: ${districts[0].count}`);
-    console.log(` - Education placeholder records: ${edu[0].count}`);
-    console.log(` - Healthcare placeholder records: ${health[0].count}`);
-    console.log(` - Water placeholder records: ${water[0].count}`);
+    const migrationResult = await runSafeMigrations(connection, DB_NAME);
+    console.log(
+      `[SevaGap DB] Verified ${migrationResult.verifiedTables} project tables (${migrationResult.addedColumns.length} column(s) added, ${migrationResult.enforcedColumns.length} enforced NOT NULL, ${migrationResult.upgradedForeignKeys.length} FK(s) upgraded to ON DELETE RESTRICT, ${migrationResult.addedConstraints.length} constraint(s)/index(es) added).`
+    );
+    if (migrationResult.addedColumns.length > 0) {
+      console.log(`  Added columns:     ${migrationResult.addedColumns.join(', ')}`);
+    }
+    if (migrationResult.upgradedForeignKeys.length > 0) {
+      const fkLabels = migrationResult.upgradedForeignKeys.map(
+        (fk) => `${fk.table}.${fk.constraint} (${fk.columns.join(',')} -> ${fk.refTable} ON UPDATE ${fk.onUpdate})`
+      );
+      console.log(`  Upgraded FKs:      ${fkLabels.join('; ')}`);
+    }
+    if (migrationResult.addedConstraints.length > 0) {
+      console.log(`  Added constraints: ${migrationResult.addedConstraints.join(', ')}`);
+    }
 
-    return true;
-  } catch (error) {
-    console.error(`[SevaGap DB Error] Failed to initialize database: ${error.message}`);
-    console.error(`[SevaGap DB Notice] Please check your DB credentials in server/.env if needed.`);
-    return false;
+    console.log('\n[Next Step — Explicitly Controlled Dataset Seeding]');
+    console.log('To import the audited Nandurbar datasets (replaces only managed Nandurbar/PLACEHOLDER');
+    console.log('dataset records without deleting unrelated custom rows), run:');
+    console.log('  npm run db:seed -- --confirm-replace-dataset\n');
+  } catch (err) {
+    console.error(`[SevaGap DB Error] Schema migration failed:`, err.message);
+    console.log(`[SevaGap DB Tip] Ensure MySQL is running and DB_USER/DB_PASSWORD in server/.env are valid.`);
+    process.exit(1);
   } finally {
     if (connection) {
       await connection.end();
@@ -72,10 +76,7 @@ export async function initializeDatabase() {
   }
 }
 
-// Run directly when executed from command line
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  initializeDatabase().then((success) => {
-    process.exit(success ? 0 : 1);
-  });
+const isDirectExecution = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
+if (isDirectExecution) {
+  initializeDatabase();
 }
-
