@@ -156,6 +156,23 @@ export const sevagapApi = {
     const m = await loadMirror();
     return { data: m.NANDURBAR_WATER_FALLBACK, meta: { dataStatus: 'AUDITED_PROCESSED' }, isOfflineMirror: true };
   },
+
+  async getTransportationData() {
+    try {
+      const response = await apiClient.get('/analytics/transportation');
+      if (response.data?.success && response.data?.data) {
+        return { data: response.data.data, meta: response.data.meta, isOfflineMirror: false };
+      }
+    } catch {
+      // Fallback below
+    }
+    const m = await loadMirror();
+    return {
+      data: m.NANDURBAR_DASHBOARD_FALLBACK.transportation,
+      meta: { dataStatus: 'AUDITED_PROCESSED' },
+      isOfflineMirror: true,
+    };
+  },
 };
 
 export default apiClient;

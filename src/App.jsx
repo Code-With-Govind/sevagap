@@ -8,6 +8,7 @@ const DistrictAnalysis = lazy(() => import('./pages/DistrictAnalysis'));
 const Education = lazy(() => import('./pages/Education'));
 const Healthcare = lazy(() => import('./pages/Healthcare'));
 const DrinkingWater = lazy(() => import('./pages/DrinkingWater'));
+const Transportation = lazy(() => import('./pages/Transportation'));
 const About = lazy(() => import('./pages/About'));
 
 function PageLoader() {
@@ -69,6 +70,14 @@ export default function App() {
             element={
               <Suspense fallback={<PageLoader />}>
                 <DrinkingWater />
+              </Suspense>
+            }
+          />
+          <Route
+            path="transportation"
+            element={
+              <Suspense fallback={<PageLoader />}>
+                <Transportation />
               </Suspense>
             }
           />

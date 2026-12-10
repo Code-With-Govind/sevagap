@@ -63,6 +63,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/transportation" className="text-slate-400 hover:text-white transition-colors">
+                  Transportation (OSM Roads)
+                </Link>
+              </li>
+              <li>
                 <Link to="/about" className="text-slate-400 hover:text-white transition-colors">
                   About Project & References
                 </Link>

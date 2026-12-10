@@ -10,6 +10,7 @@ import {
   Info,
   Map,
   BarChart3,
+  Route as RouteIcon,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -18,6 +19,7 @@ const NAV_ITEMS = [
   { name: 'Education', path: '/education', icon: GraduationCap },
   { name: 'Healthcare', path: '/healthcare', icon: Activity },
   { name: 'Drinking Water', path: '/drinking-water', icon: Droplet },
+  { name: 'Transportation', path: '/transportation', icon: RouteIcon },
   { name: 'About', path: '/about', icon: Info },
 ];
 
@@ -57,7 +59,7 @@ export default function Navbar() {
           </NavLink>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
+          <nav className="hidden lg:flex items-center space-x-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               return (
@@ -66,7 +68,7 @@ export default function Navbar() {
                   to={item.path}
                   end={item.path === '/'}
                   className={({ isActive }) =>
-                    `flex items-center gap-2 px-3 py-2 rounded-lg text-xs lg:text-sm font-semibold transition-all duration-150 ${
+                    `flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-150 ${
                       isActive
                         ? 'bg-blue-50 text-blue-700 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
@@ -88,7 +90,7 @@ export default function Navbar() {
             </div>
 
             {/* Mobile Hamburger Button */}
-            <div className="flex md:hidden">
+            <div className="flex lg:hidden">
               <button
                 type="button"
                 onClick={toggleMobileMenu}
@@ -105,9 +107,9 @@ export default function Navbar() {
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white/95 backdrop-blur-md px-4 pt-3 pb-5 space-y-1 shadow-lg transition-all">
+        <div className="lg:hidden border-t border-slate-200 bg-white/95 backdrop-blur-md px-4 pt-3 pb-5 space-y-1 shadow-lg transition-all">
           <div className="px-3 py-2 mb-2 bg-slate-50 rounded-lg text-xs text-slate-500">
-            Navigation (6 Sections)
+            Navigation (7 Sections)
           </div>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;

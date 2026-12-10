@@ -262,6 +262,24 @@ export default function Home() {
                   </p>
                 </div>
               </Link>
+
+              <Link
+                to="/transportation"
+                className="group flex items-start gap-3 p-3 rounded-lg border border-slate-200 hover:border-amber-300 hover:bg-amber-50/30 transition-all"
+              >
+                <div className="p-2 rounded-md bg-amber-50 text-amber-700 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                  <RouteIcon className="w-5 h-5" />
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-slate-900 group-hover:text-amber-700 flex items-center gap-1">
+                    Transportation (OSM Roads)
+                    <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </h4>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    7,434 OSM road segments across 8 classes (2,501.46 km master / 2,501.49 km CSV sum).
+                  </p>
+                </div>
+              </Link>
             </div>
           </div>
 
