@@ -87,6 +87,26 @@ export default function Healthcare() {
     nearestRoadKm: Number(f.approx_nearest_road_km),
   }));
 
+  const pincodeCounts = {};
+  for (const fac of allValidated) {
+    const pin = fac.pincode ? `PIN ${fac.pincode}` : 'Unknown PIN';
+    if (!pincodeCounts[pin]) {
+      pincodeCounts[pin] = { pincode: pin, total: 0, mapped: 0, missing: 0 };
+    }
+    pincodeCounts[pin].total += 1;
+    if (fac.has_coordinates) {
+      pincodeCounts[pin].mapped += 1;
+    } else {
+      pincodeCounts[pin].missing += 1;
+    }
+  }
+  const pincodeDistributionData = Object.values(pincodeCounts).sort((a, b) => b.total - a.total);
+
+  const provisionalBarData = (healthData?.provisionalLocationBreakdown || []).map((item) => ({
+    group: item.name.replace(' (Provisional Address Text)', '').replace(' (Ambiguous Address)', ''),
+    facilities: item.value,
+  }));
+
   return (
     <div className="space-y-8">
       {/* Critical Distinction Notice */}
@@ -185,6 +205,32 @@ export default function Healthcare() {
             height={320}
           />
         </div>
+      </div>
+
+      {/* Hospital Distribution Bar Graphs */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <ReusableBarChart
+          data={pincodeDistributionData}
+          xKey="pincode"
+          bars={[
+            { key: 'mapped', name: 'Mapped (With Coordinates)', color: '#10b981' },
+            { key: 'missing', name: 'Missing Coordinates', color: '#64748b' },
+          ]}
+          height={320}
+          title="Hospital Distribution in Nandurbar by Pincode (16 Records)"
+          subtitle="Pin-wise breakdown showing the 4 coordinate-bearing facilities vs 12 records missing coordinates"
+        />
+
+        <ReusableBarChart
+          data={provisionalBarData}
+          xKey="group"
+          bars={[
+            { key: 'facilities', name: 'Directory Records Count', color: '#0284c7' },
+          ]}
+          height={320}
+          title="Hospital Distribution by Provisional Address Text (16 Records)"
+          subtitle="Derived from address text only (9 Nandurbar, 5 Shahada, 2 Needs Verification); 0 official taluka assignments"
+        />
       </div>
 
       {/* Complete 16 Validated Records Table */}
